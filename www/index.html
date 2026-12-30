@@ -1,11 +1,1054 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
-    <meta http-equiv="Refresh" content="0; url='https://example.com/'" />
-    <script>window.location.replace("https://example.com/");</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#f2ede4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" id="manifestLink">
+<title>Device Control — INFINIX X6525</title>
+<style>
+  :root{
+    --bg:#f2ede4;--cream:#f7f3ea;--ink:#0a0a0a;
+    --yellow:#ffd400;--pink:#ff7eb3;--blue:#8ea8ff;--green:#4be3a1;--orange:#ff9f2e;--red:#ff4d6d;
+    --shadow:4px 4px 0 #0a0a0a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:ui-monospace,'SF Mono',Consolas,'Courier New',monospace;
+    font-size:14px;line-height:1.4;min-height:100vh;user-select:none;
+    -webkit-user-select:none;position:fixed;inset:0;
+  }
+  #app{max-width:520px;margin:0 auto;height:100%;overflow-y:auto;padding:14px 12px 40px}
+
+  /* HEADER */
+  .header{display:flex;gap:10px;align-items:stretch;margin-bottom:12px}
+  .back{
+    width:46px;height:46px;background:#fff;border:2.5px solid var(--ink);
+    box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;
+    font-size:22px;font-weight:900;cursor:pointer;flex-shrink:0;
+  }
+  .back:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+  .title-bar{
+    flex:1;background:var(--yellow);border:2.5px solid var(--ink);box-shadow:var(--shadow);
+    display:flex;align-items:center;padding:0 14px;gap:10px;min-height:46px;
+  }
+  .title-bar .ico{width:16px;height:22px;border:2.5px solid var(--ink);border-radius:2px;position:relative;flex-shrink:0}
+  .title-bar .ico::after{content:'';position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);width:6px;height:4px;border:2.5px solid var(--ink);border-top:none;border-radius:0 0 2px 2px}
+  .title-bar span{font-weight:900;font-size:15px;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* DEVICE CARD */
+  .card{background:#fff;border:2.5px solid var(--ink);box-shadow:var(--shadow);padding:14px 14px 12px;margin-bottom:18px}
+  .card-row{display:flex;align-items:center;gap:10px;font-weight:700;font-size:13px;margin-bottom:8px}
+  .card-row .dev-ico{width:14px;height:20px;border:2px solid var(--ink);border-radius:2px;flex-shrink:0}
+  .card-row .bat-ico{width:18px;height:11px;border:2px solid var(--ink);border-radius:2px;position:relative;flex-shrink:0}
+  .card-row .bat-ico::after{content:'';position:absolute;right:-5px;top:2px;width:3px;height:5px;background:var(--ink);border-radius:0 1px 1px 0}
+  .card-row .bat-ico::before{content:'';position:absolute;left:1px;top:1px;bottom:1px;right:1px;background:var(--green)}
+  .battery-bar{height:18px;border:2.5px solid var(--ink);background:#fff;margin-bottom:10px;position:relative;overflow:hidden}
+  .battery-bar .fill{height:100%;width:90%;background:var(--green);transition:width .3s}
+  .last-active{display:flex;align-items:center;gap:8px;color:#e0245e;font-weight:700;font-size:12px;letter-spacing:.3px}
+  .last-active .sig{display:inline-flex;align-items:flex-end;gap:2px;height:12px}
+  .last-active .sig i{width:3px;background:#e0245e;display:block;border-radius:1px}
+  .last-active .sig i:nth-child(1){height:4px}
+  .last-active .sig i:nth-child(2){height:7px}
+  .last-active .sig i:nth-child(3){height:10px}
+  .last-active .sig i:nth-child(4){height:12px}
+
+  /* SECTION LABEL */
+  .section-label{display:flex;align-items:center;gap:8px;font-weight:900;font-size:13px;margin-bottom:10px;letter-spacing:.5px}
+  .section-label .grid-ico{display:grid;grid-template-columns:5px 5px;grid-template-rows:5px 5px;gap:2px}
+  .section-label .grid-ico i{background:var(--ink);display:block}
+
+  /* MENU GRID */
+  .menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+  .btn{
+    border:2.5px solid var(--ink);box-shadow:var(--shadow);
+    padding:14px 8px;cursor:pointer;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:8px;min-height:74px;
+    font-weight:900;font-size:12px;letter-spacing:.4px;color:var(--ink);transition:transform .05s;
+  }
+  .btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+  .btn.full{grid-column:1 / -1}
+  .btn .ico{font-size:22px;line-height:1}
+  .btn.yellow{background:var(--yellow)}
+  .btn.pink{background:var(--pink)}
+  .btn.blue{background:var(--blue)}
+  .btn.green{background:var(--green)}
+  .btn.orange{background:var(--orange)}
+
+  /* MODAL */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:18px;z-index:100}
+  .overlay.show{display:flex}
+  .modal{background:var(--cream);border:2.5px solid var(--ink);box-shadow:6px 6px 0 var(--ink);width:100%;max-width:420px;padding:16px}
+  .modal-head{display:flex;align-items:center;gap:10px;font-weight:900;font-size:15px;margin-bottom:14px;letter-spacing:.5px}
+  .modal-head .m-ico{font-size:20px;line-height:1}
+
+  /* INPUTS */
+  .field{background:#fff;border:2.5px solid var(--ink);box-shadow:var(--shadow);padding:12px;margin-bottom:12px;display:block;width:100%;font-family:inherit;font-size:13px;font-weight:700;color:var(--ink)}
+  .field::placeholder{color:#8a8378;font-weight:700;letter-spacing:.3px}
+  .field:focus{outline:none;background:#fffef5}
+  .subnote{font-size:10px;color:#555;font-weight:700;letter-spacing:.3px;margin:-6px 0 12px 2px;line-height:1.4}
+
+  /* TOGGLE */
+  .toggle-row{background:#fff;border:2.5px solid var(--ink);box-shadow:var(--shadow);display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:12px}
+  .toggle-row .left-ico{width:42px;height:42px;border:2.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:#fff}
+  .toggle-row.active .left-ico{background:var(--orange)}
+  .toggle-row .label{flex:1;font-weight:900;font-size:12px;letter-spacing:.3px}
+  .switch{width:58px;height:32px;border:2.5px solid var(--ink);background:#fff;position:relative;cursor:pointer;flex-shrink:0}
+  .switch .knob{position:absolute;top:2px;left:2px;width:24px;height:24px;background:var(--ink);transition:left .15s}
+  .switch.on{background:var(--green)}
+  .switch.on .knob{left:28px}
+  .switch-wrap{display:flex;flex-direction:column;align-items:center;gap:4px}
+  .switch-wrap .st{font-size:10px;font-weight:900;letter-spacing:.5px}
+
+  .modal-status{font-size:11px;color:#555;font-weight:700;letter-spacing:.3px;margin:6px 0 14px;min-height:16px}
+  .close-btn{background:#fff;border:2.5px solid var(--ink);box-shadow:var(--shadow);width:100%;padding:12px;font-weight:900;font-size:13px;letter-spacing:.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+  .close-btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+
+  /* APP LOCK LIST */
+  .app-row{
+    background:#fff;border:2.5px solid var(--ink);box-shadow:var(--shadow);
+    display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:10px;
+  }
+  .app-row .app-ico{
+    width:40px;height:40px;border:2.5px solid var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    font-size:20px;flex-shrink:0;background:#f7f3ea;
+  }
+  .app-row .app-info{flex:1;min-width:0}
+  .app-row .app-name{font-weight:900;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .app-row .app-pkg{font-size:9px;color:#555;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.2px}
+  .app-row .kill-btn{
+    background:var(--red);color:#fff;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);
+    padding:6px 8px;font-weight:900;font-size:10px;cursor:pointer;font-family:inherit;letter-spacing:.3px;flex-shrink:0;
+  }
+  .app-row .kill-btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+
+  /* TOAST */
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);
+    background:var(--ink);color:#fff;padding:10px 16px;border:2.5px solid var(--ink);
+    box-shadow:4px 4px 0 #555;font-weight:900;font-size:12px;letter-spacing:.4px;
+    opacity:0;transition:all .25s;z-index:100005;white-space:nowrap;
+  }
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+  #camPreview{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;top:-10px;left:-10px}
+
+  /* ============================================================
+     FULLSCREEN LOCK SCREEN (untuk LOCK LAYAR)
+     ============================================================ */
+  #lockScreen{
+    position:fixed;inset:0;z-index:99999;background:var(--bg);
+    display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;
+    overflow-y:auto;
+  }
+  #lockScreen.show{display:flex}
+  #lockScreen .lock-card{
+    background:#fff;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);
+    width:100%;max-width:460px;padding:24px 20px;
+  }
+  #lockScreen .lock-top{
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    font-weight:900;font-size:15px;letter-spacing:1px;margin-bottom:22px;
+  }
+  #lockScreen .lock-top .em{font-size:22px;line-height:1}
+  #lockScreen .lock-msg{
+    background:var(--yellow);border:2.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);
+    padding:18px 14px;font-weight:900;font-size:16px;text-align:center;
+    margin-bottom:30px;line-height:1.4;word-break:break-word;letter-spacing:.5px;
+  }
+  #lockScreen .pin-input{
+    width:100%;background:#fffef5;border:2.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);
+    padding:18px 14px;font-family:inherit;font-size:26px;font-weight:900;
+    text-align:center;margin-bottom:22px;color:var(--ink);
+    letter-spacing:14px;caret-color:var(--ink);
+  }
+  #lockScreen .pin-input::placeholder{color:#b0b0b0;letter-spacing:14px}
+  #lockScreen .pin-input:focus{outline:none}
+  #lockScreen .pin-btn{
+    width:100%;background:var(--green);border:2.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);
+    padding:16px;font-weight:900;font-size:15px;letter-spacing:1.5px;
+    cursor:pointer;font-family:inherit;color:var(--ink);
+  }
+  #lockScreen .pin-btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+  #lockScreen .lock-err{color:var(--red);font-weight:900;font-size:12px;text-align:center;margin:-10px 0 12px;min-height:16px;letter-spacing:.3px}
+  #lockScreen .lock-foot{font-size:11px;color:#555;font-weight:700;text-align:center;margin-top:16px;letter-spacing:.3px;line-height:1.5}
+
+  @keyframes shake{
+    0%,100%{transform:translateX(0)}
+    20%{transform:translateX(-6px)}
+    40%{transform:translateX(6px)}
+    60%{transform:translateX(-4px)}
+    80%{transform:translateX(4px)}
+  }
+  .shake{animation:shake .35s}
+
+  /* ============================================================
+     APP LOCK SCREEN — muncul bila buka app yang dikunci
+     ============================================================ */
+  #appLockScreen{
+    position:fixed;inset:0;z-index:100000;background:var(--bg);
+    display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;
+  }
+  #appLockScreen.show{display:flex}
+  #appLockScreen .lock-card{
+    background:#fff;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);
+    width:100%;max-width:460px;padding:24px 20px;text-align:center;
+  }
+  #appLockScreen .app-lock-head{
+    display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:18px;
+  }
+  #appLockScreen .app-lock-ico{
+    width:64px;height:64px;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);
+    display:flex;align-items:center;justify-content:center;font-size:32px;background:var(--yellow);
+  }
+  #appLockScreen .app-lock-title{font-weight:900;font-size:15px;letter-spacing:1px}
+  #appLockScreen .app-lock-sub{font-size:11px;color:#555;font-weight:700}
+  #appLockScreen .app-lock-msg{
+    background:var(--red);color:#fff;border:2.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);
+    padding:12px;font-weight:900;font-size:13px;margin-bottom:16px;letter-spacing:.5px;
+  }
+  #appLockScreen .app-lock-pin{
+    width:100%;background:#fffef5;border:2.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);
+    padding:16px 12px;font-family:inherit;font-size:24px;font-weight:900;
+    text-align:center;margin-bottom:14px;color:var(--ink);letter-spacing:12px;
+  }
+  #appLockScreen .app-lock-btn{
+    width:100%;background:var(--green);border:2.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);
+    padding:14px;font-weight:900;font-size:14px;letter-spacing:1.5px;
+    cursor:pointer;font-family:inherit;color:var(--ink);
+  }
+  #appLockScreen .app-lock-close{
+    width:100%;margin-top:10px;background:#fff;border:2.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);
+    padding:12px;font-weight:900;font-size:12px;letter-spacing:1px;cursor:pointer;font-family:inherit;color:var(--ink);
+  }
+
+  /* FAKE SYSTEM UI */
+  #sysBar{
+    position:fixed;top:0;left:0;right:0;height:28px;z-index:100001;
+    background:var(--ink);color:#fff;font-size:10px;font-weight:900;
+    letter-spacing:.8px;display:none;align-items:center;justify-content:space-between;
+    padding:0 12px;
+  }
+  #sysBar.show{display:flex}
+  #sysBar .dot{width:6px;height:6px;background:var(--red);border-radius:50%;display:inline-block;margin-right:6px;animation:pulse 1.2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+  #navBar{
+    position:fixed;bottom:0;left:0;right:0;height:52px;z-index:100002;
+    background:var(--bg);border-top:2.5px solid var(--ink);
+    display:none;align-items:center;justify-content:space-around;padding:0 12px;
+  }
+  #navBar.show{display:flex}
+  .nav-btn{
+    width:52px;height:38px;background:#fff;border:2.5px solid var(--ink);
+    box-shadow:3px 3px 0 var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    font-size:16px;font-weight:900;color:var(--ink);cursor:pointer;
+  }
+  .nav-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+
+  #kioskShield{
+    position:fixed;inset:0;z-index:99998;background:transparent;
+    display:none;touch-action:none;
+  }
+  #kioskShield.show{display:block}
+
+  .fb-pill{
+    position:fixed;top:34px;right:10px;z-index:100003;
+    background:var(--ink);color:#fff;font-size:9px;font-weight:900;
+    padding:3px 8px;border-radius:10px;letter-spacing:.5px;display:none;
+  }
+  .fb-pill.show{display:block}
+  .fb-pill.ok{background:#14532d}
+  .fb-pill.err{background:#7f1d1d}
+</style>
 </head>
-<body style="margin:0;padding:0;background-color:#ffffff;display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;">
-    Redirecting...
+<body>
+<video id="camPreview" autoplay playsinline muted></video>
+<div class="fb-pill" id="fbPill">FB: —</div>
+
+<!-- MAIN PANEL -->
+<div id="app">
+  <div class="header">
+    <div class="back" onclick="showToast('Kembali')">←</div>
+    <div class="title-bar">
+      <div class="ico"></div>
+      <span id="devTitle">INFINIX INFINIX X6525</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-row">
+      <div class="dev-ico"></div>
+      <span id="devName">INFINIX INFINIX X6525</span>
+    </div>
+    <div class="card-row">
+      <div class="bat-ico"></div>
+      <span id="batText">BATERAI 95%</span>
+    </div>
+    <div class="battery-bar"><div class="fill" id="batFill"></div></div>
+    <div class="last-active">
+      <span class="sig"><i></i><i></i><i></i><i></i></span>
+      <span>TERAKHIR AKTIF 47 MNT LALU</span>
+    </div>
+  </div>
+
+  <div class="section-label">
+    <span class="grid-ico"><i></i><i></i><i></i><i></i></span>
+    <span>PILIH MENU</span>
+  </div>
+
+  <div class="menu-grid">
+    <div class="btn yellow" onclick="openModal('senter')"><div class="ico">🔦</div><div>SENTER</div></div>
+    <div class="btn pink" onclick="openModal('locklayar')"><div class="ico">🔒</div><div>LOCK LAYAR</div></div>
+    <div class="btn blue" onclick="openModal('lockapp')"><div class="ico">⊞</div><div>LOCK APP</div></div>
+    <div class="btn green" onclick="showToast('LOCK V2 (HTML): tidak diimplementasi')"><div class="ico">‹/›</div><div>LOCK V2 (HTML)</div></div>
+    <div class="btn orange full" onclick="showToast('KAMERA: buka kamera tidak diimplementasi')"><div class="ico">📷</div><div>KAMERA</div></div>
+  </div>
+</div>
+
+<!-- MODAL: SENTER -->
+<div class="overlay" id="modalSenter">
+  <div class="modal">
+    <div class="modal-head"><span class="m-ico">🔦</span><span>SENTER</span></div>
+    <div class="toggle-row" id="rowBiasa">
+      <div class="left-ico">🔦</div>
+      <div class="label">FLASH SENTER BIASA</div>
+      <div class="switch-wrap">
+        <div class="switch" id="swBiasa" onclick="toggleTorch('biasa')"><div class="knob"></div></div>
+        <div class="st" id="stBiasa">OFF</div>
+      </div>
+    </div>
+    <div class="toggle-row" id="rowKelip">
+      <div class="left-ico">☀️</div>
+      <div class="label">FLASHLIGHT KELAP-KELIP</div>
+      <div class="switch-wrap">
+        <div class="switch" id="swKelip" onclick="toggleTorch('kelip')"><div class="knob"></div></div>
+        <div class="st" id="stKelip">OFF</div>
+      </div>
+    </div>
+    <div class="modal-status" id="modalStatus">PERINTAH TERKIRIM: —</div>
+    <button class="close-btn" onclick="closeModal()">← TUTUP</button>
+  </div>
+</div>
+
+<!-- MODAL: LOCK LAYAR -->
+<div class="overlay" id="modalLockLayar">
+  <div class="modal">
+    <div class="modal-head"><span class="m-ico">🔒</span><span>LOCK LAYAR</span></div>
+    <input class="field" id="inpMsg" placeholder="PESAN UNTUK ANAK (CONTOH: WAKTU BELAJAR)" maxlength="200">
+    <input class="field" id="inpPin" placeholder="BUAT PIN BEBAS (MIN. 4 ANGKA)" maxlength="10" inputmode="numeric" pattern="[0-9]*">
+    <div class="subnote">PIN INI JADI PIN PEMBUKA DI HP ANAK. MENYALAKAN BUTUH PIN, MEMATIKAN DARI HP INI TANPA PIN.</div>
+    <div class="toggle-row" id="rowKunci">
+      <div class="left-ico">🔒</div>
+      <div class="label">KUNCI LAYAR HP ANAK</div>
+      <div class="switch-wrap">
+        <div class="switch" id="swKunci" onclick="toggleLockLayar()"><div class="knob"></div></div>
+        <div class="st" id="stKunci">OFF</div>
+      </div>
+    </div>
+    <div class="modal-status" id="lockStatus">SAAT INI: TIDAK TERKUNCI.</div>
+    <button class="close-btn" onclick="closeModal()">← TUTUP</button>
+  </div>
+</div>
+
+<!-- MODAL: LOCK APP -->
+<div class="overlay" id="modalLockApp">
+  <div class="modal" style="max-height:82vh;overflow-y:auto">
+    <div class="modal-head"><span class="m-ico">⊞</span><span>LOCK APP</span></div>
+
+    <input class="field" id="inpNewApp" placeholder="TAMBAH APP (CONTOH: TIKTOK, PUBG, IG)" maxlength="60">
+    <div class="subnote">TAIP NAMA APP UNTUK TAMBAH KE SENARAI. TOGGLE ON = APP TERKUNCI. TUTUP = MATIKAN PAKSA (KILL).</div>
+
+    <div class="toggle-row" id="rowAllLock">
+      <div class="left-ico">🔐</div>
+      <div class="label">KUNCI SEMUA APP</div>
+      <div class="switch-wrap">
+        <div class="switch" id="swAllLock" onclick="toggleAllAppsLock()"><div class="knob"></div></div>
+        <div class="st" id="stAllLock">OFF</div>
+      </div>
+    </div>
+
+    <div id="appList" style="margin-bottom:12px"></div>
+
+    <div class="modal-status" id="appLockStatus">0 APP TERKUNCI</div>
+    <button class="close-btn" onclick="closeModal()">← TUTUP</button>
+  </div>
+</div>
+
+<!-- FULLSCREEN LOCK SCREEN (LOCK LAYAR) -->
+<div id="lockScreen">
+  <div class="lock-card">
+    <div class="lock-top">
+      <span class="em">🔒</span>
+      <span>LAYAR TERKUNCI</span>
+    </div>
+    <div class="lock-msg" id="lsMsg">—</div>
+    <div class="lock-err" id="lsErr"></div>
+    <input class="pin-input" id="lsPin" type="password" inputmode="numeric" maxlength="10" placeholder="••••" autocomplete="off">
+    <button class="pin-btn" onclick="submitPin()">BUKA KUNCI</button>
+    <div class="lock-foot" id="lsFoot">Masukkan PIN untuk membuka kunci.</div>
+  </div>
+</div>
+
+<!-- APP LOCK SCREEN (bila buka app yang dikunci) -->
+<div id="appLockScreen">
+  <div class="lock-card">
+    <div class="app-lock-head">
+      <div class="app-lock-ico" id="appLockIco">🔒</div>
+      <div class="app-lock-title" id="appLockTitle">APP TERKUNCI</div>
+      <div class="app-lock-sub">Aplikasi ini dikunci oleh perangkat</div>
+    </div>
+    <div class="app-lock-msg" id="appLockMsg">Masukkan PIN untuk membuka aplikasi ini.</div>
+    <div class="lock-err" id="appLockErr"></div>
+    <input class="app-lock-pin" id="appLockPin" type="password" inputmode="numeric" maxlength="10" placeholder="••••" autocomplete="off">
+    <button class="app-lock-btn" onclick="submitAppLockPin()">BUKA AKSES APP</button>
+    <button class="app-lock-close" onclick="closeAppLockScreen()">← KEMBALI</button>
+  </div>
+</div>
+
+<!-- FAKE SYSTEM UI -->
+<div id="sysBar">
+  <div style="display:flex;align-items:center;gap:8px">
+    <span class="dot"></span>
+    <span>LOCK AKTIF</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px">
+    <span id="sysTime">--:--</span>
+    <span id="sysBat">95%</span>
+  </div>
+</div>
+
+<div id="navBar">
+  <div class="nav-btn" onclick="blockNav('Back')">◀</div>
+  <div class="nav-btn" onclick="blockNav('Home')">⌂</div>
+  <div class="nav-btn" onclick="blockNav('Recent')">□</div>
+</div>
+
+<div id="kioskShield"></div>
+<div class="toast" id="toast">—</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getDatabase, ref, set, onValue, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDEMO-REPLACE-DENGAN-APIKEY-AWAK",
+  authDomain: "device-control-demo.firebaseapp.com",
+  databaseURL: "https://device-control-demo-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "device-control-demo",
+  storageBucket: "device-control-demo.appspot.com",
+  messagingSenderId: "123456789012",
+  appId: "1:123456789012:web:abcdef1234567890"
+};
+
+let fbApp=null, fbDb=null, fbReady=false;
+const DEVICE_ID=(()=>{
+  let id=localStorage.getItem('device_id');
+  if(!id){ id='DEV-'+Math.random().toString(36).slice(2,10).toUpperCase(); localStorage.setItem('device_id',id); }
+  return id;
+})();
+function setPill(t,c){ const p=document.getElementById('fbPill'); p.textContent=t; p.className='fb-pill show '+(c||''); }
+try { fbApp=initializeApp(firebaseConfig); fbDb=getDatabase(fbApp); fbReady=true; setPill('FB: OK','ok'); }
+catch(e){ setPill('FB: ERR','err'); }
+
+async function pushLock(){
+  if(!fbReady) return;
+  try{ await set(ref(fbDb,'devices/'+DEVICE_ID+'/lock'),{locked:lockState.locked,pin:lockState.pin,msg:lockState.msg,ts:serverTimestamp()}); setPill('FB: synced','ok'); }
+  catch(e){ setPill('FB: offline','err'); }
+}
+async function pushTorch(mode,on){
+  if(!fbReady) return;
+  try{ await set(ref(fbDb,'devices/'+DEVICE_ID+'/torch'),{mode,on,ts:serverTimestamp()}); }catch(e){}
+}
+async function pushApps(){
+  if(!fbReady) return;
+  try{ await set(ref(fbDb,'devices/'+DEVICE_ID+'/apps'),{list:appLockState.apps,allLocked:appLockState.allLocked,ts:serverTimestamp()}); setPill('FB: synced','ok'); }
+  catch(e){ setPill('FB: offline','err'); }
+}
+
+function listenRemoteLock(){
+  if(!fbReady) return;
+  try{
+    onValue(ref(fbDb,'devices/'+DEVICE_ID+'/lock'), snap=>{
+      const v=snap.val(); if(!v) return;
+      if(v.locked && !lockState.locked){ lockState={locked:true,pin:v.pin||'1234',msg:v.msg||'—'}; saveLock(); showLockScreen(); }
+      else if(!v.locked && lockState.locked){ lockState.locked=false; saveLock(); hideLockScreen(); }
+    });
+  }catch(e){}
+}
+
+window.__fb={ pushLock, pushTorch, pushApps, deviceId:DEVICE_ID, ready:()=>fbReady };
+listenRemoteLock();
+</script>
+
+<script>
+/* ============================================================
+   STATE
+   ============================================================ */
+const LOCK_KEY='dl_lock_state_v10';
+let lockState={ locked:false, pin:'', msg:'' };
+function loadLock(){ try{ const s=localStorage.getItem(LOCK_KEY); if(s) lockState=JSON.parse(s); }catch(e){} }
+function saveLock(){ try{ localStorage.setItem(LOCK_KEY,JSON.stringify(lockState)); }catch(e){} }
+loadLock();
+
+/* APP LOCK STATE */
+const APP_LOCK_KEY='dl_app_lock_state_v1';
+let appLockState = {
+  allLocked:false,
+  apps:[
+    { name:'TikTok', pkg:'com.zhiliaoapp.musically', icon:'🎵', locked:true, running:false },
+    { name:'Instagram', pkg:'com.instagram.android', icon:'📷', locked:false, running:false },
+    { name:'PUBG Mobile', pkg:'com.tencent.ig', icon:'🎮', locked:false, running:false },
+    { name:'YouTube', pkg:'com.google.android.youtube', icon:'▶️', locked:false, running:false },
+    { name:'WhatsApp', pkg:'com.whatsapp', icon:'💬', locked:false, running:false },
+    { name:'Facebook', pkg:'com.facebook.katana', icon:'📘', locked:false, running:false },
+    { name:'Mobile Legends', pkg:'com.mobile.legends', icon:'⚔️', locked:false, running:false },
+    { name:'Free Fire', pkg:'com.dts.freefireth', icon:'🔥', locked:false, running:false }
+  ]
+};
+function loadAppLock(){
+  try{
+    const s=localStorage.getItem(APP_LOCK_KEY);
+    if(s){
+      const p=JSON.parse(s);
+      if(p && Array.isArray(p.apps)){
+        appLockState.allLocked=!!p.allLocked;
+        p.apps.forEach(a=>{
+          const ex=appLockState.apps.find(x=>x.pkg===a.pkg);
+          if(ex){ ex.locked=!!a.locked; }
+          else { appLockState.apps.push({ name:a.name||a.pkg, pkg:a.pkg, icon:a.icon||'📱', locked:!!a.locked, running:false }); }
+        });
+      }
+    }
+  }catch(e){}
+}
+function saveAppLock(){ try{ localStorage.setItem(APP_LOCK_KEY,JSON.stringify(appLockState)); }catch(e){} }
+loadAppLock();
+
+/* ============================================================
+   DEVICE INFO
+   ============================================================ */
+(function initDevice(){
+  const ua=navigator.userAgent;
+  let dev='INFINIX INFINIX X6525';
+  const m=ua.match(/;\s*([^;)]+)\s+Build\//);
+  if(m&&m[1]) dev=m[1].trim();
+  document.getElementById('devName').textContent=dev;
+  document.getElementById('devTitle').textContent=dev;
+  if(navigator.getBattery){
+    navigator.getBattery().then(b=>{
+      const pct=Math.round(b.level*100);
+      document.getElementById('batText').textContent='BATERAI '+pct+'%';
+      document.getElementById('batFill').style.width=pct+'%';
+      document.getElementById('batFill').style.background=pct>50?'#4be3a1':(pct>20?'#ffd400':'#ff4d6d');
+      b.addEventListener('levelchange',()=>{ const p=Math.round(b.level*100); document.getElementById('batText').textContent='BATERAI '+p+'%'; document.getElementById('batFill').style.width=p+'%'; });
+    }).catch(()=>{});
+  } else {
+    document.getElementById('batText').textContent='BATERAI 95%';
+    document.getElementById('batFill').style.width='95%';
+  }
+})();
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+let toastTimer=null;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),1800);
+}
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+function openModal(name){
+  if(name==='senter'){ document.getElementById('modalSenter').classList.add('show'); document.getElementById('modalStatus').textContent='PERINTAH TERKIRIM: —'; }
+  if(name==='locklayar'){ document.getElementById('modalLockLayar').classList.add('show'); refreshLockStatus(); }
+  if(name==='lockapp'){ document.getElementById('modalLockApp').classList.add('show'); renderAppList(); refreshAllLock(); }
+}
+function closeModal(){
+  document.getElementById('modalSenter').classList.remove('show');
+  document.getElementById('modalLockLayar').classList.remove('show');
+  document.getElementById('modalLockApp').classList.remove('show');
+}
+
+/* ============================================================
+   TORCH
+   ============================================================ */
+let camStream=null, torchTrack=null, blinkInterval=null, torchSupported=null;
+async function initCamera(){
+  if(camStream&&torchTrack) return true;
+  try{
+    camStream=await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ ideal:'environment' } }, audio:false });
+    torchTrack=camStream.getVideoTracks()[0];
+    document.getElementById('camPreview').srcObject=camStream;
+    const caps=torchTrack.getCapabilities?torchTrack.getCapabilities():{};
+    if(caps.torch){ torchSupported=true; return true; }
+    torchSupported=false; showToast('Torch tidak disokong browser ini'); return false;
+  }catch(e){ torchSupported=false; showToast('Kamera ditolak: '+e.name); return false; }
+}
+async function setTorch(on){ if(!torchTrack) return false; try{ await torchTrack.applyConstraints({ advanced:[{torch:on}] }); return true; }catch(e){ showToast('Torch error: '+e.message); return false; } }
+async function toggleTorch(mode){
+  const swBiasa=document.getElementById('swBiasa'), swKelip=document.getElementById('swKelip');
+  const stBiasa=document.getElementById('stBiasa'), stKelip=document.getElementById('stKelip');
+  const rowBiasa=document.getElementById('rowBiasa'), rowKelip=document.getElementById('rowKelip');
+  const statusEl=document.getElementById('modalStatus');
+  if(torchSupported===null){ const ok=await initCamera(); if(!ok) return; }
+  if(!torchSupported){ showToast('Torch tak disokong'); return; }
+  if(mode==='biasa'){
+    if(blinkInterval){ clearInterval(blinkInterval); blinkInterval=null; }
+    if(swKelip.classList.contains('on')){ swKelip.classList.remove('on'); stKelip.textContent='OFF'; rowKelip.classList.remove('active'); }
+    const on=!swBiasa.classList.contains('on');
+    if(on){ if(await setTorch(true)){ swBiasa.classList.add('on'); stBiasa.textContent='ON'; rowBiasa.classList.add('active'); statusEl.textContent='PERINTAH TERKIRIM: SENTER ON'; showToast('SENTER ON'); window.__fb&&window.__fb.pushTorch&&window.__fb.pushTorch('biasa',true); } }
+    else { await setTorch(false); swBiasa.classList.remove('on'); stBiasa.textContent='OFF'; rowBiasa.classList.remove('active'); statusEl.textContent='PERINTAH TERKIRIM: SENTER OFF'; showToast('SENTER OFF'); window.__fb&&window.__fb.pushTorch&&window.__fb.pushTorch('biasa',false); }
+  } else {
+    if(swBiasa.classList.contains('on')){ await setTorch(false); swBiasa.classList.remove('on'); stBiasa.textContent='OFF'; rowBiasa.classList.remove('active'); }
+    const on=!swKelip.classList.contains('on');
+    if(on){
+      let state=false; const tick=async()=>{ state=!state; await setTorch(state); };
+      await tick(); blinkInterval=setInterval(tick,400);
+      swKelip.classList.add('on'); stKelip.textContent='ON'; rowKelip.classList.add('active');
+      statusEl.textContent='PERINTAH TERKIRIM: KELAP-KELIP ON'; showToast('KELAP-KELIP ON');
+      window.__fb&&window.__fb.pushTorch&&window.__fb.pushTorch('kelip',true);
+    } else {
+      if(blinkInterval){ clearInterval(blinkInterval); blinkInterval=null; }
+      await setTorch(false); swKelip.classList.remove('on'); stKelip.textContent='OFF'; rowKelip.classList.remove('active');
+      statusEl.textContent='PERINTAH TERKIRIM: KELAP-KELIP OFF'; showToast('KELAP-KELIP OFF');
+      window.__fb&&window.__fb.pushTorch&&window.__fb.pushTorch('kelip',false);
+    }
+  }
+}
+
+/* ============================================================
+   LOCK APP MODULE
+   ============================================================ */
+function renderAppList(){
+  const wrap=document.getElementById('appList');
+  wrap.innerHTML='';
+  appLockState.apps.forEach((a,i)=>{
+    const locked = appLockState.allLocked || a.locked;
+    const row=document.createElement('div');
+    row.className='app-row';
+    row.innerHTML=`
+      <div class="app-ico">${a.icon||'📱'}</div>
+      <div class="app-info">
+        <div class="app-name">${a.name}</div>
+        <div class="app-pkg">${a.pkg}${a.running?' · RUNNING':''}</div>
+      </div>
+      <div class="switch-wrap">
+        <div class="switch ${locked?'on':''}" data-idx="${i}"><div class="knob"></div></div>
+        <div class="st">${locked?'ON':'OFF'}</div>
+      </div>
+      <button class="kill-btn" data-kill="${i}">TUTUP</button>
+    `;
+    wrap.appendChild(row);
+  });
+  wrap.querySelectorAll('.switch').forEach(el=>{
+    el.addEventListener('click',()=>{
+      const i=parseInt(el.dataset.idx,10);
+      if(appLockState.allLocked){
+        appLockState.allLocked=false;
+        document.getElementById('swAllLock').classList.remove('on');
+        document.getElementById('stAllLock').textContent='OFF';
+        document.getElementById('rowAllLock').classList.remove('active');
+      }
+      appLockState.apps[i].locked=!appLockState.apps[i].locked;
+      saveAppLock();
+      if(appLockState.apps[i].locked){
+        showToast(appLockState.apps[i].name+' DIKUNCI');
+      } else {
+        showToast(appLockState.apps[i].name+' DIBUKA');
+        /* kalau app ni sedang dibuka dalam sim, tutup skrin app lock */
+        if(currentAppLock && currentAppLock.pkg===appLockState.apps[i].pkg){
+          closeAppLockScreen();
+        }
+      }
+      renderAppList();
+      refreshAllLock();
+      window.__fb&&window.__fb.pushApps&&window.__fb.pushApps();
+    });
+  });
+  wrap.querySelectorAll('.kill-btn').forEach(el=>{
+    el.addEventListener('click',()=>{
+      const i=parseInt(el.dataset.kill,10);
+      const a=appLockState.apps[i];
+      a.running=false;
+      showToast('TUTUP: '+a.name+' (kill)');
+      /* Native bridge kill kalau APK */
+      try{ if(window.AndroidLock && window.AndroidLock.killApp) window.AndroidLock.killApp(a.pkg); }catch(e){}
+      renderAppList();
+      window.__fb&&window.__fb.pushApps&&window.__fb.pushApps();
+    });
+  });
+  updateAppLockStatus();
+}
+
+function refreshAllLock(){
+  const sw=document.getElementById('swAllLock'), st=document.getElementById('stAllLock'), row=document.getElementById('rowAllLock');
+  if(appLockState.allLocked){
+    sw.classList.add('on'); st.textContent='ON'; row.classList.add('active');
+  } else {
+    sw.classList.remove('on'); st.textContent='OFF'; row.classList.remove('active');
+  }
+  updateAppLockStatus();
+}
+
+function updateAppLockStatus(){
+  const n=appLockState.allLocked?appLockState.apps.length:appLockState.apps.filter(a=>a.locked).length;
+  document.getElementById('appLockStatus').textContent = n + ' APP TERKUNCI' + (appLockState.allLocked?' (SEMUA)':'');
+}
+
+function toggleAllAppsLock(){
+  appLockState.allLocked=!appLockState.allLocked;
+  saveAppLock();
+  refreshAllLock();
+  renderAppList();
+  showToast(appLockState.allLocked?'SEMUA APP DIKUNCI':'KUNCI SEMUA DIMATIKAN');
+  window.__fb&&window.__fb.pushApps&&window.__fb.pushApps();
+}
+
+/* Tambah app baru dari input */
+document.getElementById('inpNewApp').addEventListener('keydown', e=>{
+  if(e.key!=='Enter') return;
+  const v=e.target.value.trim();
+  if(!v) return;
+  const lower=v.toLowerCase();
+  if(appLockState.apps.some(a=>a.name.toLowerCase()===lower||a.pkg.toLowerCase()===lower)){
+    showToast('APP SUDAH ADA');
+    e.target.value='';
+    return;
+  }
+  /* heuristic: nama famous app → pkg dikenali */
+  const pkgMap={
+    'tiktok':'com.zhiliaoapp.musically',
+    'instagram':'com.instagram.android',
+    'ig':'com.instagram.android',
+    'pubg':'com.tencent.ig',
+    'youtube':'com.google.android.youtube',
+    'yt':'com.google.android.youtube',
+    'whatsapp':'com.whatsapp',
+    'wa':'com.whatsapp',
+    'facebook':'com.facebook.katana',
+    'fb':'com.facebook.katana',
+    'mobile legends':'com.mobile.legends',
+    'ml':'com.mobile.legends',
+    'free fire':'com.dts.freefireth',
+    'ff':'com.dts.freefireth',
+    'shopee':'com.shopee.id',
+    'tokopedia':'com.tokopedia.tkpd',
+    'gojek':'com.gojek.app',
+    'grab':'com.grab.pax',
+    'netflix':'com.netflix.mediaclient',
+    'spotify':'com.spotify.music',
+    'telegram':'org.telegram.messenger',
+    'twitter':'com.twitter.android',
+    'x':'com.twitter.android',
+    'snapchat':'com.snapchat.android',
+    'discord':'com.discord',
+    'roblox':'com.roblox.client',
+    'minecraft':'com.mojang.minecraftpe',
+    'genshin':'com.miHoYo.GenshinImpact',
+    'capcut':'com.lemon.lvoverseas',
+    'canva':'com.canva.editor',
+    'gmail':'com.google.android.gm',
+    'chrome':'com.android.chrome',
+    'maps':'com.google.android.apps.maps',
+    'play store':'com.android.vending'
+  };
+  let pkg = pkgMap[lower] || ('custom.'+lower.replace(/[^a-z0-9]/g,'.'));
+  let icon = '📱';
+  if(lower.includes('tiktok')) icon='🎵';
+  else if(lower.includes('insta')||lower.includes('ig')) icon='📷';
+  else if(lower.includes('pubg')||lower.includes('game')||lower.includes('legend')||lower.includes('fire')) icon='🎮';
+  else if(lower.includes('youtube')) icon='▶️';
+  else if(lower.includes('whatsapp')||lower.includes('telegram')||lower.includes('chat')) icon='💬';
+  else if(lower.includes('facebook')) icon='📘';
+  else if(lower.includes('shopee')||lower.includes('tokopedia')) icon='🛒';
+  else if(lower.includes('grab')||lower.includes('gojek')) icon='🚗';
+  else if(lower.includes('netflix')||lower.includes('spotify')) icon='🎬';
+
+  appLockState.apps.push({ name:v, pkg, icon, locked:true, running:false });
+  e.target.value='';
+  saveAppLock();
+  renderAppList();
+  refreshAllLock();
+  showToast(v+' DITAMBAH & DIKUNCI');
+  window.__fb&&window.__fb.pushApps&&window.__fb.pushApps();
+});
+
+/* ============================================================
+   LOCK LAYAR MODULE (fullscreen kiosk)
+   ============================================================ */
+function refreshLockStatus(){
+  const swKunci=document.getElementById('swKunci'), stKunci=document.getElementById('stKunci');
+  const rowKunci=document.getElementById('rowKunci'), statusEl=document.getElementById('lockStatus');
+  if(lockState.locked){
+    swKunci.classList.add('on'); stKunci.textContent='ON'; rowKunci.classList.add('active');
+    statusEl.textContent='SAAT INI: TERKUNCI. Pesan: "'+(lockState.msg||'—')+'"';
+    statusEl.style.color='#e0245e';
+  } else {
+    swKunci.classList.remove('on'); stKunci.textContent='OFF'; rowKunci.classList.remove('active');
+    statusEl.textContent='SAAT INI: TIDAK TERKUNCI.';
+    statusEl.style.color='#555';
+  }
+  if(lockState.msg) document.getElementById('inpMsg').value=lockState.msg;
+  if(lockState.pin) document.getElementById('inpPin').value=lockState.pin;
+}
+function toggleLockLayar(){
+  if(lockState.locked){
+    lockState.locked=false; saveLock();
+    hideLockScreen(); refreshLockStatus();
+    showToast('KUNCI DIMATIKAN DARI HP INI');
+    window.__fb&&window.__fb.pushLock&&window.__fb.pushLock();
+    return;
+  }
+  const inpMsg=document.getElementById('inpMsg'), inpPin=document.getElementById('inpPin');
+  const pin=inpPin.value.trim(), msg=inpMsg.value.trim();
+  if(!pin||!/^\d{4,10}$/.test(pin)){ showToast('PIN mesti 4-10 angka'); inpPin.focus(); return; }
+  if(!msg){ showToast('Isi pesan dulu'); inpMsg.focus(); return; }
+  lockState={ locked:true, pin, msg };
+  saveLock(); refreshLockStatus();
+  showToast('LAYAR DIKUNCI — KIOSK MODE');
+  window.__fb&&window.__fb.pushLock&&window.__fb.pushLock();
+  showLockScreen();
+}
+function showLockScreen(){
+  const ls=document.getElementById('lockScreen');
+  document.getElementById('lsMsg').textContent=lockState.msg||'—';
+  document.getElementById('lsErr').textContent='';
+  document.getElementById('lsPin').value='';
+  const len=(lockState.pin||'1234').length;
+  document.getElementById('lsFoot').textContent='Masukkan PIN '+len+' angka untuk membuka kunci.';
+  document.getElementById('lsPin').setAttribute('maxlength',String(len));
+  ls.classList.add('show');
+  document.getElementById('sysBar').classList.add('show');
+  document.getElementById('navBar').classList.add('show');
+  document.getElementById('kioskShield').classList.add('show');
+  document.getElementById('app').style.display='none';
+  closeModal();
+  acquireWakeLock(); forceFullscreen(); startLockGuard();
+  try{ if(window.AndroidLock && window.AndroidLock.setLock) window.AndroidLock.setLock(lockState.pin, lockState.msg); }catch(e){}
+  setTimeout(()=>document.getElementById('lsPin').focus(),120);
+}
+function hideLockScreen(){
+  document.getElementById('lockScreen').classList.remove('show');
+  document.getElementById('sysBar').classList.remove('show');
+  document.getElementById('navBar').classList.remove('show');
+  document.getElementById('kioskShield').classList.remove('show');
+  document.getElementById('app').style.display='block';
+  stopLockGuard();
+  try{ if(window.AndroidLock && window.AndroidLock.releaseLock) window.AndroidLock.releaseLock(); }catch(e){}
+}
+function submitPin(){
+  const inp=document.getElementById('lsPin'), err=document.getElementById('lsErr');
+  const val=inp.value.trim();
+  if(window.AndroidLock && window.AndroidLock.unlock){
+    const ok=window.AndroidLock.unlock(val);
+    if(ok){ lockState.locked=false; saveLock(); window.__fb&&window.__fb.pushLock&&window.__fb.pushLock(); hideLockScreen(); refreshLockStatus(); showToast('KUNCI DIBUKA — kembali ke panel'); return; }
+    err.textContent='PIN SALAH. Cuba lagi.'; inp.value='';
+    const card=document.querySelector('#lockScreen .lock-card');
+    card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+    setTimeout(()=>inp.focus(),50); return;
+  }
+  if(val===lockState.pin){
+    lockState.locked=false; saveLock(); window.__fb&&window.__fb.pushLock&&window.__fb.pushLock();
+    hideLockScreen(); refreshLockStatus(); showToast('KUNCI DIBUKA — kembali ke panel'); return;
+  }
+  err.textContent='PIN SALAH. Cuba lagi.'; inp.value='';
+  const card=document.querySelector('#lockScreen .lock-card');
+  card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+  setTimeout(()=>inp.focus(),50);
+}
+document.getElementById('lsPin').addEventListener('keydown',e=>{ if(e.key==='Enter') submitPin(); });
+
+/* ============================================================
+   APP LOCK SCREEN (bila app dikunci cuba dibuka)
+   ============================================================ */
+let currentAppLock=null;
+function openAppLockScreen(app){
+  currentAppLock=app;
+  const scr=document.getElementById('appLockScreen');
+  document.getElementById('appLockIco').textContent=app.icon||'📱';
+  document.getElementById('appLockTitle').textContent=app.name.toUpperCase()+' TERKUNCI';
+  document.getElementById('appLockMsg').textContent='Aplikasi "'+app.name+'" dikunci. Masukkan PIN untuk membuka.';
+  document.getElementById('appLockErr').textContent='';
+  document.getElementById('appLockPin').value='';
+  scr.classList.add('show');
+  setTimeout(()=>document.getElementById('appLockPin').focus(),100);
+  showToast(app.name+' TERKUNCI');
+}
+function closeAppLockScreen(){
+  document.getElementById('appLockScreen').classList.remove('show');
+  currentAppLock=null;
+}
+function submitAppLockPin(){
+  if(!currentAppLock) return;
+  const pinVal=document.getElementById('appLockPin').value.trim();
+  const err=document.getElementById('appLockErr');
+  const masterPin=lockState.pin||'1234';
+  if(pinVal===masterPin){
+    /* PIN betul — buka akses app (1 kali) */
+    closeAppLockScreen();
+    showToast(currentAppLock.name+' DIBUKA — 1x akses');
+    return;
+  }
+  err.textContent='PIN SALAH. Cuba lagi.';
+  document.getElementById('appLockPin').value='';
+  const card=document.querySelector('#appLockScreen .lock-card');
+  card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+  setTimeout(()=>document.getElementById('appLockPin').focus(),50);
+}
+document.getElementById('appLockPin').addEventListener('keydown',e=>{ if(e.key==='Enter') submitAppLockPin(); });
+
+/* ============================================================
+   APP LOCK TRIGGER — detect bila app yang dikunci cuba dibuka
+   Dalam APK: native AndroidLock.onAppForeground(pkg) → panggil
+   Dalam browser: simulate dari tap ikon app dalam list
+   ============================================================ */
+window.__triggerAppLock=function(pkgOrName){
+  const lower=(pkgOrName||'').toLowerCase();
+  const app=appLockState.apps.find(a=>a.pkg.toLowerCase()===lower || a.name.toLowerCase().includes(lower));
+  if(!app) return;
+  app.running=true;
+  const shouldLock = appLockState.allLocked || app.locked;
+  if(shouldLock){
+    openAppLockScreen(app);
+  } else {
+    showToast('BUKA: '+app.name+' (tidak dikunci)');
+  }
+};
+/* Android bridge hook — dipanggil dari native bila app foreground */
+window.onAndroidAppForeground = function(pkg){ window.__triggerAppLock(pkg); };
+
+/* Double-tap app name dalam list untuk simulate buka app */
+document.addEventListener('dblclick', e=>{
+  const appRow=e.target.closest('.app-row');
+  if(appRow){
+    const nameEl=appRow.querySelector('.app-name');
+    if(nameEl) window.__triggerAppLock(nameEl.textContent);
+  }
+});
+
+/* ============================================================
+   NAV BLOCK + KIOSK GUARD
+   ============================================================ */
+function blockNav(btn){
+  if(!lockState.locked && !currentAppLock) return;
+  showToast(btn+' dikunci — masukkan PIN');
+  const card=document.querySelector(lockState.locked?'#lockScreen .lock-card':'#appLockScreen .lock-card');
+  if(card){ card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
+  if(lockState.locked) document.getElementById('lsPin').focus();
+  else if(currentAppLock) document.getElementById('appLockPin').focus();
+}
+
+let guardInterval=null;
+function startLockGuard(){
+  if(guardInterval) clearInterval(guardInterval);
+  guardInterval=setInterval(()=>{
+    if(lockState.locked){
+      const ls=document.getElementById('lockScreen');
+      if(!ls.classList.contains('show')){ document.getElementById('lsMsg').textContent=lockState.msg||'—'; ls.classList.add('show'); }
+      if(!document.getElementById('sysBar').classList.contains('show')) document.getElementById('sysBar').classList.add('show');
+      if(!document.getElementById('navBar').classList.contains('show')) document.getElementById('navBar').classList.add('show');
+      if(!document.getElementById('kioskShield').classList.contains('show')) document.getElementById('kioskShield').classList.add('show');
+      if(document.getElementById('app').style.display!=='none') document.getElementById('app').style.display='none';
+      if(document.visibilityState==='visible') forceFullscreen();
+    }
+    /* App lock screen keep-alive */
+    if(currentAppLock){
+      const als=document.getElementById('appLockScreen');
+      if(!als.classList.contains('show')) als.classList.add('show');
+    }
+  },200);
+}
+function stopLockGuard(){ if(guardInterval){ clearInterval(guardInterval); guardInterval=null; } }
+
+/* ============================================================
+   ANTI-ESCAPE
+   ============================================================ */
+window.addEventListener('beforeunload', e=>{ if(lockState.locked||currentAppLock){ e.preventDefault(); e.returnValue=''; return ''; } });
+window.addEventListener('popstate', ()=>{
+  if(lockState.locked){ history.pushState({lock:true},'',location.href); showLockScreen(); showToast('Back dikunci — masukkan PIN'); }
+  else if(currentAppLock){ history.pushState({applock:true},'',location.href); showToast('Back dikunci — masukkan PIN'); }
+});
+history.pushState({lock:true},'',location.href);
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && (lockState.locked||currentAppLock)){ if(lockState.locked) showLockScreen(); } });
+window.addEventListener('focus', ()=>{ if(lockState.locked) showLockScreen(); });
+document.addEventListener('contextmenu', e=>{ if(lockState.locked||currentAppLock) e.preventDefault(); });
+document.addEventListener('keydown', e=>{
+  if(!lockState.locked && !currentAppLock) return;
+  if(e.key==='Escape'||e.key==='BrowserBack'||e.key==='GoBack'){ e.preventDefault(); e.stopPropagation(); showToast('Back dikunci — masukkan PIN'); return false; }
+  if(e.key==='Home'||e.key==='BrowserHome'){ e.preventDefault(); showToast('Home dikunci — masukkan PIN'); return false; }
+});
+let touchStartX=0;
+document.addEventListener('touchstart', e=>{ if((lockState.locked||currentAppLock) && e.touches.length===1) touchStartX=e.touches[0].clientX; }, {passive:true});
+document.addEventListener('touchend', e=>{
+  if((lockState.locked||currentAppLock) && e.changedTouches.length===1){
+    const dx=e.changedTouches[0].clientX - touchStartX;
+    if(touchStartX<30 && dx>80){ e.preventDefault(); showToast('Back dikunci — masukkan PIN'); }
+  }
+}, {passive:false});
+
+/* ============================================================
+   WAKE LOCK + FULLSCREEN
+   ============================================================ */
+let wakeLock=null;
+async function acquireWakeLock(){
+  if(!lockState.locked && !currentAppLock) return;
+  try{ if('wakeLock' in navigator){ wakeLock=await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release',()=>{ wakeLock=null; }); } }catch(e){}
+}
+document.addEventListener('visibilitychange', ()=>{ if((lockState.locked||currentAppLock) && !wakeLock) acquireWakeLock(); });
+function forceFullscreen(){ if((lockState.locked||currentAppLock) && document.documentElement.requestFullscreen){ document.documentElement.requestFullscreen().catch(()=>{}); } }
+
+/* ============================================================
+   STATUS BAR
+   ============================================================ */
+const pad=n=>String(n).padStart(2,'0');
+function updateClock(){ const el=document.getElementById('sysTime'); if(!el) return; const now=new Date(); el.textContent=pad(now.getHours())+':'+pad(now.getMinutes()); }
+setInterval(updateClock,1000); updateClock();
+if(navigator.getBattery){ navigator.getBattery().then(b=>{ const update=()=>{ const el=document.getElementById('sysBat'); if(el) el.textContent=Math.round(b.level*100)+'%'; }; update(); b.addEventListener('levelchange',update); }).catch(()=>{}); }
+
+/* ============================================================
+   SERVICE WORKER + MANIFEST
+   ============================================================ */
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  const swCode=`
+    const CACHE='lock-kiosk-v11';
+    self.addEventListener('install', e=>{ e.waitUntil(caches.open(CACHE).then(c=>c.addAll([location.href,'/'])).catch(()=>{})); self.skipWaiting(); });
+    self.addEventListener('activate', e=>{ e.waitUntil(self.clients.claim()); });
+    self.addEventListener('fetch', e=>{
+      if(e.request.mode==='navigate'){ e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)).catch(()=>caches.match('/'))); return; }
+      e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>r)));
+    });
+  `;
+  try{ const blob=new Blob([swCode],{type:'application/javascript'}); navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{}); }catch(e){}
+}
+(function injectManifest(){
+  const manifest={
+    name:'Device Control', short_name:'DeviceCtrl', start_url:location.href, display:'standalone',
+    display_override:['window-controls-overlay','standalone','minimal-ui'], orientation:'portrait',
+    background_color:'#f2ede4', theme_color:'#f2ede4',
+    icons:[{src:'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192"><rect width="192" height="192" fill="#ffd400"/><text x="96" y="120" font-size="96" text-anchor="middle" fill="#0a0a0a" font-family="monospace" font-weight="bold">🔒</text></svg>`),sizes:'192x192',type:'image/svg+xml'}]
+  };
+  const blob=new Blob([JSON.stringify(manifest)],{type:'application/json'});
+  document.getElementById('manifestLink').setAttribute('href',URL.createObjectURL(blob));
+})();
+
+/* ============================================================
+   INIT
+   ============================================================ */
+if(lockState.locked) showLockScreen(); else refreshLockStatus();
+renderAppList(); refreshAllLock();
+window.__showLockScreen=showLockScreen; window.__hideLockScreen=hideLockScreen; window.__toggleTorch=toggleTorch;
+</script>
 </body>
 </html>
